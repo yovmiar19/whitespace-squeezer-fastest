@@ -9,15 +9,21 @@
 //
 // Method: one pass over the raw bytes, compacting the input buffer in
 // place (the output is never longer than the input), so there is no second
-// allocation and no decoding. The inner loop copies content bytes with a
-// single `c > 32` test, which covers letters, punctuation and every byte
-// of a multi-byte UTF-8 sequence. A lone blank between two content bytes
-// (the common case) is handled without entering the run-skipping loop.
+// allocation and no decoding. The inner loop's first test, `c > 32`,
+// covers letters, punctuation and every byte of a multi-byte UTF-8
+// sequence; only bytes at or below space need the blank/LF checks, and
+// the remaining control bytes (VT, FF, ...) fall through as content.
+// A lone blank between two content bytes (the common case) is handled
+// without entering the run-skipping loop.
 
 const { readdirSync, readFileSync, writeFileSync } = require('node:fs');
 
-const name = readdirSync('/input')[0];
-const b = readFileSync('/input/' + name);
+// The grader mounts /input and /output; grade-local's process driver
+// hands the same directories over through these variables instead.
+const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const name = readdirSync(inDir)[0];
+const b = readFileSync(inDir + '/' + name);
 const n = b.length;
 let i = 0;
 let o = 0;
@@ -35,15 +41,13 @@ while (i < n) {
   for (;;) {
     while (i < n) {
       const c = b[i];
-      if (c > 32) {
+      // Content is every byte except space, tab and LF; the c > 32 arm
+      // is tested first because it covers nearly every content byte.
+      if (c > 32 || (c !== 32 && c !== 9 && c !== 10)) {
         b[o++] = c;
         i++;
-      } else if (c === 32 || c === 9 || c === 10) {
-        break;
       } else {
-        // A byte below space that is not tab or LF (VT, FF, ...): content.
-        b[o++] = c;
-        i++;
+        break;
       }
     }
     // Fast path: a single blank followed by content becomes one space.
@@ -71,4 +75,4 @@ while (i < n) {
   }
 }
 
-writeFileSync('/output/' + name.slice(0, -3) + '.out', b.subarray(0, o));
+writeFileSync(outDir + '/' + name.slice(0, -3) + '.out', b.subarray(0, o));
