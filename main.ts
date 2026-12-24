@@ -1,4 +1,4 @@
-// Whitespace Squeezer: fastest Node 22 normalizer.
+// Whitespace Squeezer: fastest Node 22 whitespace normalizer.
 //
 // Reads the single file in /input (<id>.in) and writes /output/<id>.out.
 // Only space (0x20) and tab (0x09) are blanks, and only LF (0x0A) ends a
