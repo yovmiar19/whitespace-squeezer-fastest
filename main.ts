@@ -58,7 +58,7 @@ while (i < n) {
     while (j < n && (b[j] === 32 || b[j] === 9)) j++;
     if (j === i) break; // At LF or end of file: no blank run to squeeze.
     if (j < n && b[j] !== 10) {
-      if (j > i) b[o++] = 32;
+      b[o++] = 32; // j > i here: the empty run broke out above.
       i = j;
       continue;
     }
