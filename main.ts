@@ -56,6 +56,7 @@ while (i < n) {
     // same line; a run before LF or at end of file is dropped.
     let j = i;
     while (j < n && (b[j] === 32 || b[j] === 9)) j++;
+    if (j === i) break; // At LF or end of file: no blank run to squeeze.
     if (j < n && b[j] !== 10) {
       if (j > i) b[o++] = 32;
       i = j;
